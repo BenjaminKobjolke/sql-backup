@@ -3,17 +3,20 @@
     "TICKETS_WATCHER_COMMANDS.md": 3
   },
   "command_check_scripts": [
+    "analyze_changed_and_new_files.bat",
     "analyze_code.bat",
     "analyze_code_config.bat",
     "analyze_code_config.example.bat",
-    "analyze_changed_and_new_files.bat",
     "fix_ruff_issues.bat",
     "fix_ruff_issues_dry_run.bat",
     "graphify_update.bat",
+    "run_integration_tests.bat",
+    "run_tests.bat",
     "tests.bat"
   ],
   "analysis_commands": [
     "uv run pytest tests/ -v",
+    "uv run pytest tests/integration -m integration -v",
     "uv run ruff check src/ tests/",
     "uv run mypy src/",
     "tools\\analyze_changed_and_new_files.bat"
@@ -42,6 +45,9 @@
       "code_quality": "green"
     },
     "uv run pytest tests/ -v": {
+      "test": "green"
+    },
+    "uv run pytest tests/integration -m integration -v": {
       "test": "green"
     },
     "uv run ruff check src/ tests/": {
