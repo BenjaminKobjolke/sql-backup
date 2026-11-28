@@ -43,3 +43,5 @@ warn_unused_configs = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 timeout = 120
+markers = ["integration: needs a live MySQL/MariaDB server configured in configs/integration_test.json"]
+addopts = "-m 'not integration'"
