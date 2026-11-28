@@ -19,19 +19,24 @@
     "uv run pytest tests/integration -m integration -v",
     "uv run ruff check src/ tests/",
     "uv run mypy src/",
-    "tools\\analyze_changed_and_new_files.bat"
+    "tools\\analyze_changed_and_new_files.bat",
+    "tools\\run_tests.bat",
+    "tools\\run_integration_tests.bat"
   ],
   "analysis_command_kinds": {
     "tools\\analyze_changed_and_new_files.bat": "code_quality"
   },
   "analysis_commands_seen": {
     "scripts": [
+      "analyze_changed_and_new_files.bat",
       "analyze_code.bat",
       "analyze_code_config.bat",
       "analyze_code_config.example.bat",
-      "analyze_changed_and_new_files.bat",
       "fix_ruff_issues.bat",
       "fix_ruff_issues_dry_run.bat",
+      "graphify_update.bat",
+      "run_integration_tests.bat",
+      "run_tests.bat",
       "tests.bat"
     ],
     "tests": true
@@ -58,6 +63,12 @@
     },
     "tools\\analyze_changed_and_new_files.bat": {
       "code_quality": "green"
+    },
+    "tools\\run_tests.bat": {
+      "test": "green"
+    },
+    "tools\\run_integration_tests.bat": {
+      "test": "green"
     }
   }
 }
