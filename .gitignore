@@ -31,3 +31,5 @@ tickets/
 graphify-out/
 tmp/commit_msg.tmp
 .reasonix/
+
+src/graphify-out/
