@@ -9,5 +9,21 @@
     "fix_ruff_issues.bat",
     "fix_ruff_issues_dry_run.bat",
     "tests.bat"
-  ]
+  ],
+  "analysis_commands": [],
+  "analysis_commands_seen": {
+    "scripts": [
+      "analyze_code.bat",
+      "analyze_code_config.bat",
+      "analyze_code_config.example.bat",
+      "fix_ruff_issues.bat",
+      "fix_ruff_issues_dry_run.bat",
+      "tests.bat"
+    ],
+    "tests": true
+  },
+  "analysis_tests_answered": true,
+  "analysis_code_quality_answered": true,
+  "analysis_format_command": "tools/fix_ruff_issues.bat",
+  "project_id": 12412
 }
