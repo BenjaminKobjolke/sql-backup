@@ -35,7 +35,7 @@ set "GRAPHIFY=graphify"
 where graphify >nul 2>nul
 if errorlevel 1 (
   if exist "graphify-out\.graphify_python" (
-    set /p GPY=<graphify-out\.graphify_python
+    for /f "usebackq delims=" %%A in ("graphify-out\.graphify_python") do set "GPY=%%A"
     set "GRAPHIFY=!GPY:python.exe=graphify.exe!"
   ) else (
     echo ERROR: graphify not on PATH and no graphify-out\.graphify_python found.
@@ -65,7 +65,7 @@ if not exist "graphify-out\.graphify_python" (
   echo ERROR: graphify-out\.graphify_python not found; cannot validate the graph.
   popd & endlocal & exit /b 1
 )
-set /p GPY2=<graphify-out\.graphify_python
+for /f "usebackq delims=" %%A in ("graphify-out\.graphify_python") do set "GPY2=%%A"
 "!GPY2!" -c "import json,sys;d=json.load(open('graphify-out/graph.json',encoding='utf-8'));print('directed:',d.get('directed'),'  nodes:',len(d.get('nodes',[])));sys.exit(0 if d.get('directed') is True else 'ERROR: graph is not directed')"
 if errorlevel 1 (
   echo ERROR: directed graph smoke check failed.
@@ -74,10 +74,20 @@ if errorlevel 1 (
 echo.
 echo --- god nodes (top 5) ---
 "%GRAPHIFY%" god-nodes --top 5
+set "GOD_NODES_RESULT=!ERRORLEVEL!"
+if not "!GOD_NODES_RESULT!"=="0" (
+  echo ERROR: graphify god-nodes failed with exit code !GOD_NODES_RESULT!.
+  popd & endlocal & exit /b !GOD_NODES_RESULT!
+)
 echo.
 echo --- sample query ---
 REM --context call: follow call edges; a question mentioning "modules" otherwise gets import context and may show only one node.
 "%GRAPHIFY%" query "What are the main modules and how do they connect?" --context call
+set "QUERY_RESULT=!ERRORLEVEL!"
+if not "!QUERY_RESULT!"=="0" (
+  echo ERROR: graphify query failed with exit code !QUERY_RESULT!.
+  popd & endlocal & exit /b !QUERY_RESULT!
+)
 
 popd
-endlocal
+endlocal & exit /b %QUERY_RESULT%
