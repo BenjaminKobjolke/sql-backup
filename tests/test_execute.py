@@ -244,6 +244,32 @@ class TestResolveSqlTarget:
 
 
 class TestSelectSqlFile:
+    def test_watcher_input_marker_is_emitted_before_prompt(self, tmp_path: Path, capsys) -> None:
+        sql_file = tmp_path / "new.sql"
+        _touch(sql_file, 1000)
+
+        def input_after_marker(_prompt: str) -> str:
+            assert capsys.readouterr().out.endswith("::tw-input-line::\n")
+            return ""
+
+        with (
+            patch.dict(os.environ, {"TICKETS_WATCHER_COMMAND_RUN": "1"}),
+            patch("builtins.input", side_effect=input_after_marker),
+        ):
+            assert _select_sql_file(tmp_path, assume_yes=False) == sql_file
+
+    def test_watcher_input_marker_is_not_emitted_in_terminal(self, tmp_path: Path, capsys) -> None:
+        sql_file = tmp_path / "new.sql"
+        _touch(sql_file, 1000)
+
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch("builtins.input", return_value=""),
+        ):
+            assert _select_sql_file(tmp_path, assume_yes=False) == sql_file
+
+        assert "::tw-input-line::" not in capsys.readouterr().out
+
     def test_empty_input_picks_newest(self, tmp_path: Path) -> None:
         old = tmp_path / "old.sql"
         new = tmp_path / "new.sql"
@@ -281,6 +307,20 @@ class TestSelectSqlFile:
 
 
 class TestExecuteFromPath:
+    def test_validates_selected_file_once(
+        self, db_config: DbConfig, mock_db_conn: MagicMock, tmp_path: Path
+    ) -> None:
+        sql_file = tmp_path / "revision.sql"
+        sql_file.write_text("UPDATE `t` SET `x` = 1;\n", encoding="utf-8")
+
+        with (
+            patch("sqlbackup.execute.DatabaseConnection", return_value=mock_db_conn),
+            patch("sqlbackup.execute.validate_sql_file", wraps=validate_sql_file) as validate,
+        ):
+            execute_from_path(db_config, sql_file)
+
+        validate.assert_called_once_with(sql_file)
+
     def test_no_backup_path_skips_backup(
         self, db_config: DbConfig, mock_db_conn: MagicMock, tmp_path: Path
     ) -> None:

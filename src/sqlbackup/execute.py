@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import tempfile
 from pathlib import Path
@@ -73,6 +74,11 @@ def execute_sql_file(config: DbConfig, sql_path: Path, *, dry_run: bool = False)
     database connection is made.
     """
     statements = validate_sql_file(sql_path)
+    return _execute_statements(config, statements, dry_run=dry_run)
+
+
+def _execute_statements(config: DbConfig, statements: list[str], *, dry_run: bool = False) -> int:
+    """Preview or execute statements that have already been validated."""
 
     if dry_run:
         for stmt in statements:
@@ -114,6 +120,8 @@ def _select_sql_file(folder: Path, *, assume_yes: bool) -> Path:
 
     for _attempt in range(3):
         try:
+            if os.environ.get("TICKETS_WATCHER_COMMAND_RUN") == "1":
+                print("::tw-input-line::", flush=True)
             choice = input("Select a file to execute [1]: ").strip()
         except EOFError:
             return files[0]
@@ -156,10 +164,10 @@ def execute_from_path(
     database connection is made at all.
     """
     target = resolve_sql_target(path, assume_yes=assume_yes)
-    validate_sql_file(target)
+    statements = validate_sql_file(target)
 
     if dry_run:
-        count = execute_sql_file(config, target, dry_run=True)
+        count = _execute_statements(config, statements, dry_run=True)
         return target, None, count
 
     backup_written = None
@@ -174,5 +182,5 @@ def execute_from_path(
         else:
             backup_written = backup_database(config, resolve_incremental_path(base), zip=zip)
 
-    count = execute_sql_file(config, target)
+    count = _execute_statements(config, statements)
     return target, backup_written, count
