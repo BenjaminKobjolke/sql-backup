@@ -20,6 +20,7 @@ packages = ["src/sqlbackup"]
 [dependency-groups]
 dev = [
     "pytest>=8.0",
+    "pytest-timeout>=2.3",
     "ruff>=0.8",
     "mypy>=1.13",
     "types-PyMySQL>=1.1",
@@ -40,3 +41,4 @@ warn_unused_configs = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+timeout = 120
