@@ -1,0 +1,4 @@
+# Exclude every top-level folder from a repository-root graph scan.
+/*/
+# Keep the first-party Python package in the graph.
+!/src/
