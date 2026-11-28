@@ -40,6 +40,7 @@ they are intentionally referenced, not imported.
 - Run: `uv run sqlbackup --execute --config <name> --path <file.sql>` (run a SQL file against an existing DB; add `--dry-run` to preview without connecting)
 - Run: `uv run sqlbackup --execute --config <name> --path <folder> --backup-path <file.sql> --incremental 30 --zip` (pick a revision from a folder, newest preselected / `--yes` for newest without prompting; back up first)
 - Test all: `uv run pytest tests/ -v`
+- Test integration: `uv run pytest tests/integration -m integration -v` (needs local MySQL; `configs/integration_test.json` with a database name starting `sqlbackup_it` — the tests drop and recreate it)
 - Test single: `uv run pytest tests/test_config.py -v`
 - Lint: `uv run ruff check src/ tests/`
 - Format: `uv run ruff format src/ tests/`
