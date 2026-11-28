@@ -28,3 +28,6 @@ PLAN.md
 HANDOFF.md
 appcentrics.sql
 tickets/
+graphify-out/
+tmp/commit_msg.tmp
+.reasonix/
